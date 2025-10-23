@@ -1,0 +1,45 @@
+org: lucasjoaoo
+service: serverlessWithMiddy
+
+provider:
+  name: aws
+  runtime: nodejs20.x
+  architecture: arm64
+  region: us-east-1
+  iam:
+    role:
+      statements:
+        - Effect: Allow
+          Action: s3:PutObject
+          Resource: arn:aws:s3:::reports-bucket-live-039/*
+
+package:
+  individually: true
+
+build:
+  esbuild:
+    bundle: true
+    minify: true
+    sourcemap: false
+    exclude:
+      - "@aws-sdk/*"
+
+plugins:
+  - serverless-offline
+
+functions:
+  upload:
+    handler: src/main/functions/upload.handler
+    events:
+      - httpApi:
+          path: /upload
+          method: POST
+  users:
+    handler: src/main/functions/users.handler
+    events:
+      - httpApi:
+          path: /users
+          method: ANY
+      - httpApi:
+          path: /users/{param+}
+          method: ANY
